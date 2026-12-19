@@ -6,9 +6,12 @@ services:
     volumes:
       - ./configuration/chirpstack:/etc/chirpstack
     depends_on:
-      - postgres
-      - mosquitto
-      - redis
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       - MQTT_BROKER_HOST=mosquitto
       - REDIS_HOST=redis
@@ -28,8 +31,9 @@ services:
       - INTEGRATION__MQTT__STATE_TOPIC_TEMPLATE=eu868/gateway/{{ .GatewayID }}/state/{{ .StateType }}
       - INTEGRATION__MQTT__COMMAND_TOPIC_TEMPLATE=eu868/gateway/{{ .GatewayID }}/command/#
     depends_on:
-      - mosquitto
-  
+      mosquitto:
+        condition: service_healthy
+
   chirpstack-gateway-bridge-basicstation:
     image: chirpstack/chirpstack-gateway-bridge:4
     restart: unless-stopped
@@ -39,7 +43,8 @@ services:
     volumes:
       - ./configuration/chirpstack-gateway-bridge:/etc/chirpstack-gateway-bridge
     depends_on:
-      - mosquitto
+      mosquitto:
+        condition: service_healthy
 
   chirpstack-rest-api:
     image: chirpstack/chirpstack-rest-api:4
@@ -60,6 +65,13 @@ services:
       - POSTGRES_USER=chirpstack
       - POSTGRES_PASSWORD=chirpstack
       - POSTGRES_DB=chirpstack
+    healthcheck:
+      # The temporary server used by the init scripts only listens on a Unix socket.
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
 
   redis:
     image: redis:7-alpine
@@ -67,6 +79,12 @@ services:
     command: redis-server --save 300 1 --save 60 100 --appendonly no
     volumes:
       - redisdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
 
   mosquitto:
     image: eclipse-mosquitto:2
@@ -75,6 +93,12 @@ services:
       - "1883:1883"
     volumes: 
       - ./configuration/mosquitto/config/:/mosquitto/config/
+    healthcheck:
+      test: ["CMD", "mosquitto_sub", "-h", "127.0.0.1", "-t", "healthcheck", "-E"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
 
 volumes:
   postgresqldata:
