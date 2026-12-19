@@ -31,6 +31,16 @@ other is configured to handle the Basics Station protocol (port 3001). Both
 instances are by default configured for EU868 (using the `eu868` MQTT topic
 prefix).
 
+### API secret
+
+For local testing, `docker compose up` uses the example secret
+`you-must-replace-this` if `CHIRPSTACK_API_SECRET` is unset or empty.
+
+Before deploying, generate a unique value with `openssl rand -base64 32`.
+Set `CHIRPSTACK_API_SECRET` to that value in your environment or in a private
+`.env` file next to `docker-compose.yml`. Keep the value across restarts.
+Changing it invalidates existing login and API tokens.
+
 ### Reconfigure regions
 
 ChirpStack has at least one configuration of each region enabled. You will find

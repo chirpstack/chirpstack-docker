@@ -13,6 +13,7 @@ services:
       - MQTT_BROKER_HOST=mosquitto
       - REDIS_HOST=redis
       - POSTGRESQL_HOST=postgres
+      - CHIRPSTACK_API_SECRET=${CHIRPSTACK_API_SECRET:-you-must-replace-this}
     ports:
       - "8080:8080"
 
