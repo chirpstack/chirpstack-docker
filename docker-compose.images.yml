@@ -1,0 +1,35 @@
+# Build project-local images without tagging over the upstream images.
+services:
+  chirpstack:
+    image: !reset null
+    build:
+      context: ./configuration
+      target: chirpstack
+    volumes: !reset []
+
+  chirpstack-gateway-bridge:
+    image: !reset null
+    build: &gateway-bridge
+      context: ./configuration
+      target: gateway-bridge
+    volumes: !reset []
+
+  chirpstack-gateway-bridge-basicstation:
+    image: !reset null
+    build: *gateway-bridge
+    volumes: !reset []
+
+  postgres:
+    image: !reset null
+    build:
+      context: ./configuration
+      target: postgres
+    volumes: !override
+      - postgresqldata:/var/lib/postgresql/data
+
+  mosquitto:
+    image: !reset null
+    build:
+      context: ./configuration
+      target: mosquitto
+    volumes: !reset []
