@@ -33,26 +33,27 @@ prefix).
 
 ### Reconfigure regions
 
-ChirpStack has at least one configuration of each region enabled. You will find
-the list of `enabled_regions` in `configuration/chirpstack/chirpstack.toml`.
-Each entry in `enabled_regions` refers to the `id` that can be found in the
-`region_XXX.toml` file. This `region_XXX.toml` also contains a `topic_prefix`
-configuration which you need to configure the ChirpStack Gateway Bridge
-UDP instance (see below).
+To use a different region for both Gateway Bridge instances, set
+`GATEWAY_BRIDGE_REGION` in your shell or in a `.env` file next to
+`docker-compose.yml`. For example, to use EU433, run
 
-#### ChirpStack Gateway Bridge (UDP)
+```bash
+GATEWAY_BRIDGE_REGION=eu433 docker compose up
+```
 
-Within the `docker-compose.yml` file, you must replace the `eu868` prefix in the
-`INTEGRATION__..._TOPIC_TEMPLATE` configuration with the MQTT `topic_prefix` of
-the region you would like to use (e.g. `us915_0`, `au915_0`, `in865`, ...).
+The default is `eu868`. Compose uses the value as the MQTT topic prefix for
+the UDP bridge and selects the corresponding
+`chirpstack-gateway-bridge-basicstation-<region>.toml` file for Basics Station.
 
-#### ChirpStack Gateway Bridge (Basics Station)
+Choose a region with a matching file in `configuration/chirpstack-gateway-bridge`.
+Make sure its `id` is listed in `enabled_regions` in
+`configuration/chirpstack/chirpstack.toml`. Changing the bridge region does
+not change the regions enabled in ChirpStack.
 
-Within the `docker-compose.yml` file, you must update the configuration file
-that the ChirpStack Gateway Bridge instance must used. The default is
-`chirpstack-gateway-bridge-basicstation-eu868.toml`. For available
-configuration files, please see the `configuration/chirpstack-gateway-bridge`
-directory.
+If the two bridges serve different regions, you can still edit the UDP
+`INTEGRATION__..._TOPIC_TEMPLATE` values and the Basics Station configuration
+path independently in `docker-compose.yml`. Use the `topic_prefix` from the
+corresponding `region_XXX.toml` file for the UDP bridge.
 
 # Data persistence
 
