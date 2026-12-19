@@ -94,3 +94,27 @@ You should be able to access the UI by opening http://localhost:8090 in your bro
 
 **Note:** It is recommended to use the [gRPC](https://www.chirpstack.io/docs/chirpstack/api/grpc.html)
 interface over the [REST](https://www.chirpstack.io/docs/chirpstack/api/rest.html) interface.
+
+## Build images with the configuration included (optional)
+
+By default, the Docker host needs access to the `configuration` directory
+through bind mounts. If you use a remote Docker host, you can instead build
+the images from your checkout with Docker Compose 2.24.4 or later.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.images.yml up --build
+```
+
+Compose builds local images for ChirpStack, both Gateway Bridge instances,
+Mosquitto and PostgreSQL. No registry account is required. PostgreSQL and
+Redis keep their named data volumes. The PostgreSQL initialization script
+runs only when the database volume is empty.
+
+The images include all region files and all available Basics Station
+configurations. Follow [Reconfigure regions](#reconfigure-regions) to select
+your region. Only regions listed in `enabled_regions` are active in ChirpStack.
+For regions without a Basics Station file, use the UDP bridge.
+
+Use both `-f` options for subsequent Compose commands. Rebuild after editing
+files in `configuration`. Anyone with access to an image can read the files
+copied into it, so keep secrets out of those files.
